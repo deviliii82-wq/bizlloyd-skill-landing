@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경쟁업체 분석 스킬 — Biz Lloyd</title>
+<style>
+:root{
+  --p:#7c3aed;--pl:#a78bfa;--pd:#5b21b6;
+  --pf:rgba(124,58,237,.1);--pb:rgba(124,58,237,.25);
+  --g:#10b981;--b:#3b82f6;--r:#ef4444;--y:#f59e0b;
+  --bg:#07070f;--bg2:#0d0d1a;--bg3:#121220;--bg4:#1a1a2e;
+  --br:rgba(255,255,255,.06);--brl:rgba(124,58,237,.3);
+  --t:#e8e8f0;--td:rgba(255,255,255,.55);--tdd:rgba(255,255,255,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.6;overflow-x:hidden;}
+
+/* ── 공통 ── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 40px;}
+.section-tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pl);display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--pl);flex-shrink:0;}
+h2{font-size:40px;font-weight:800;line-height:1.15;letter-spacing:-.6px;margin-bottom:14px;}
+.lead{font-size:17px;color:var(--td);line-height:1.8;max-width:520px;}
+.divider{border:none;border-top:1px solid var(--br);margin:0;}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.in{opacity:1;transform:none;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;height:58px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 48px;
+  background:rgba(7,7,15,.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--br);
+}
+.nav-logo{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px;}
+.nav-logo em{color:var(--pl);font-style:normal;}
+.nav-links{display:flex;gap:30px;}
+.nav-links a{font-size:13px;color:var(--td);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:#fff;}
+.nav-pill{background:var(--pf);border:1px solid var(--pb);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--pl);}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:100px 48px 60px;position:relative;overflow:hidden;
+}
+.hero-glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(120px);opacity:.3;}
+.hero-glow.a{width:700px;height:700px;background:#7c3aed;top:-150px;right:-150px;}
+.hero-glow.b{width:450px;height:450px;background:#3b82f6;bottom:-100px;left:-100px;}
+.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1100px;margin:0 auto;width:100%;position:relative;z-index:1;}
+
+.hero-badge{display:inline-flex;align-items:center;gap:9px;background:var(--pf);border:1px solid var(--pb);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;color:var(--pl);margin-bottom:28px;}
+.live{width:7px;height:7px;border-radius:50%;background:var(--g);animation:live 1.8s ease-in-out infinite;}
+@keyframes live{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{opacity:.7;box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+
+h1{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:-1.5px;margin-bottom:22px;}
+h1 .hl{background:linear-gradient(135deg,#c4b5fd,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:18px;color:var(--td);line-height:1.75;margin-bottom:36px;}
+
+.hero-stats{display:flex;gap:28px;margin-bottom:36px;}
+.stat-box{display:flex;flex-direction:column;}
+.stat-num{font-size:26px;font-weight:800;color:#fff;line-height:1;}
+.stat-label{font-size:12px;color:var(--tdd);margin-top:4px;}
+
+.trigger-wrap{display:flex;flex-direction:column;gap:10px;}
+.trigger-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tdd);}
+.trigger-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip-t{background:var(--bg3);border:1px solid var(--br);border-radius:10px;padding:9px 16px;font-family:'Courier New',monospace;font-size:13px;color:var(--td);transition:border-color .2s,color .2s,background .2s;cursor:default;}
+.chip-t:hover{border-color:var(--brl);color:var(--pl);background:var(--pf);}
+.chip-t.main{border-color:rgba(124,58,237,.5);color:var(--pl);background:var(--pf);font-weight:700;}
+
+/* 히어로 터미널 */
+.hero-term{background:var(--bg3);border:1px solid var(--br);border-radius:18px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.5),0 0 0 1px rgba(124,58,237,.08);}
+.term-bar{background:rgba(255,255,255,.03);border-bottom:1px solid var(--br);padding:13px 18px;display:flex;align-items:center;gap:7px;}
+.tdot{width:11px;height:11px;border-radius:50%;}
+.tdot.r{background:#ff5f56;}.tdot.y{background:#ffbd2e;}.tdot.g{background:#27c93f;}
+.term-title{font-family:'Courier New',monospace;font-size:12px;color:var(--tdd);margin-left:6px;}
+.term-body{padding:22px 24px;font-family:'Courier New',monospace;font-size:13px;line-height:2.1;min-height:280px;}
+.tc-prompt{color:#3fb950;}.tc-cmd{color:var(--pl);font-weight:700;}
+.tc-info{color:var(--td);}.tc-ok{color:var(--g);font-weight:700;}
+.tc-file{color:#60a5fa;text-decoration:underline;}.tc-dim{color:var(--tdd);}
+.tc-warn{color:var(--y);}.tc-err{color:var(--r);}
+
+/* ── NUMBERS ── */
+#numbers{padding:80px 0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);}
+.numbers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--br);border:1px solid var(--br);border-radius:18px;overflow:hidden;}
+.num-box{background:var(--bg2);padding:36px 32px;transition:background .2s;}
+.num-box:hover{background:var(--bg3);}
+.num-val{font-size:48px;font-weight:900;color:#fff;line-height:1;margin-bottom:8px;letter-spacing:-2px;}
+.num-val span{font-size:26px;color:var(--pl);}
+.num-label{font-size:14px;color:var(--td);line-height:1.5;}
+.num-sub{font-size:12px;color:var(--tdd);margin-top:4px;}
+
+/* ── BEFORE/AFTER ── */
+#pain{padding:100px 0;}
+.pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:52px;}
+.pain-card{border-radius:18px;padding:36px;border:1px solid var(--br);position:relative;overflow:hidden;}
+.pain-card.before{background:rgba(239,68,68,.04);border-color:rgba(239,68,68,.15);}
+.pain-card.after{background:rgba(124,58,237,.06);border-color:rgba(124,58,237,.2);}
+.pain-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;border-radius:6px;padding:4px 12px;margin-bottom:22px;}
+.pain-card.before .pain-badge{background:rgba(239,68,68,.12);color:#fca5a5;}
+.pain-card.after .pain-badge{background:rgba(124,58,237,.12);color:var(--pl);}
+.pain-card h3{font-size:20px;font-weight:800;margin-bottom:12px;line-height:1.3;}
+.pain-card p{font-size:14px;color:var(--td);line-height:1.8;}
+.pain-note{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:13px;font-weight:700;}
+.pain-card.before .pain-note{color:var(--r);}
+.pain-card.after .pain-note{color:var(--g);}
+
+/* ── REPORT PREVIEW ── */
+#preview{padding:100px 0;background:var(--bg2);}
+.tab-nav{display:flex;gap:2px;margin-top:48px;background:var(--bg3);border-radius:14px;padding:4px;width:fit-content;}
+.tab-btn{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;color:var(--td);cursor:pointer;border:none;background:transparent;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{background:var(--p);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.3);}
+.tab-btn:hover:not(.active){color:#fff;background:rgba(255,255,255,.06);}
+
+.report-win{margin-top:20px;background:var(--bg3);border:1px solid var(--br);border-radius:20px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.5);}
+.rw-bar{background:rgba(255,255,255,.03);border-bottom:1px solid var(--br);padding:13px 20px;display:flex;align-items:center;gap:7px;}
+.rw-title{font-family:'Courier New',monospace;font-size:12px;color:var(--tdd);margin-left:8px;}
+.rw-body{padding:28px 32px;min-height:380px;}
+
+/* 탭별 콘텐츠 공통 */
+.tab-pane{display:none;}.tab-pane.active{display:block;}
+.rp-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.rp-card{background:var(--bg4);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden;}
+.rp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.rp-card.c-p::before{background:var(--p);}.rp-card.c-b::before{background:var(--b);}
+.rp-card.c-g::before{background:var(--g);}.rp-card.c-r::before{background:var(--r);}
+.rp-card.c-y::before{background:var(--y);}
+.rp-label{font-size:11px;color:var(--tdd);letter-spacing:.06em;margin-bottom:6px;}
+.rp-val{font-size:22px;font-weight:800;color:#fff;line-height:1;margin-bottom:4px;}
+.rp-sub{font-size:12px;color:var(--td);}
+.rp-delta{font-size:12px;font-weight:700;}
+.rp-delta.up{color:var(--g);}.rp-delta.dn{color:var(--r);}
+
+.rp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.rp-table th{background:rgba(255,255,255,.04);padding:10px 14px;color:var(--tdd);font-weight:600;border:1px solid rgba(255,255,255,.06);text-align:left;font-size:12px;}
+.rp-table td{padding:10px 14px;border:1px solid rgba(255,255,255,.04);color:var(--t);font-size:12px;}
+.rp-table tr:hover td{background:rgba(255,255,255,.02);}
+.rp-table .p-val{color:var(--pl);font-weight:700;}
+.rp-table .g-val{color:var(--g);font-weight:700;}
+.rp-table .r-val{color:var(--r);font-weight:700;}
+.rp-table .y-val{color:var(--y);}
+.rp-table .dim-val{color:var(--tdd);font-size:11px;}
+
+.rp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.rp-insight{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(59,130,246,.08));border:1px solid var(--brl);border-radius:14px;padding:22px 24px;}
+.rp-insight h4{font-size:13px;font-weight:700;color:var(--pl);margin-bottom:12px;letter-spacing:.06em;}
+.rp-insight-item{display:flex;gap:10px;margin-bottom:9px;font-size:13px;color:var(--td);line-height:1.6;}
+
+.verdict-row{display:flex;gap:10px;margin-top:16px;}
+.verdict-box{flex:1;border-radius:8px;padding:10px 14px;text-align:center;}
+.verdict-box .v-label{font-size:10px;color:var(--tdd);margin-bottom:3px;}
+.verdict-box .v-val{font-size:16px;font-weight:800;}
+.verdict-box.red{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);}
+.verdict-box.red .v-val{color:#fca5a5;}
+.verdict-box.yellow{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);}
+.verdict-box.yellow .v-val{color:#fde68a;}
+.verdict-box.green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);}
+.verdict-box.green .v-val{color:#6ee7b7;}
+
+/* 지배구조 */
+.struct-level{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+.struct-node{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:11px 18px;min-width:130px;text-align:center;}
+.struct-node.p-b{border-color:var(--p);}
+.struct-node.r-b{border-color:var(--r);}
+.struct-node.g-b{border-color:var(--g);}
+.struct-node.d-b{border-color:rgba(255,255,255,.15);}
+.sn-name{font-size:13px;font-weight:700;color:#e2e8f0;}
+.sn-pct{font-size:11px;color:var(--b);margin-top:2px;}
+.sn-sub{font-size:11px;color:var(--tdd);}
+.struct-arrow{text-align:center;color:rgba(255,255,255,.2);font-size:14px;margin:6px 0;}
+
+/* ── PIPELINE ── */
+#pipeline{padding:100px 0;}
+.pipe-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr auto 1fr;align-items:start;margin-top:52px;}
+.pipe-box{background:var(--bg3);border:1px solid var(--br);border-radius:18px;padding:28px 22px;text-align:center;transition:border-color .25s,box-shadow .25s;}
+.pipe-box:hover{border-color:var(--brl);box-shadow:0 8px 32px rgba(124,58,237,.12);}
+.pipe-num{font-size:11px;font-weight:800;color:rgba(124,58,237,.5);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;}
+.pipe-icon{font-size:28px;margin-bottom:12px;}
+.pipe-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:8px;}
+.pipe-desc{font-size:12px;color:var(--td);line-height:1.6;}
+.pipe-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px;}
+.pipe-tag{background:var(--pf);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--pd);font-weight:600;}
+.pipe-arr{display:flex;align-items:center;padding:0 6px;color:var(--pl);font-size:18px;flex-shrink:0;margin-top:60px;}
+
+/* ── COVERAGE ── */
+#coverage{padding:100px 0;background:var(--bg2);}
+.cov-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-top:52px;}
+.cov-card{background:var(--bg3);border:1px solid var(--br);border-radius:16px;padding:24px 18px;transition:border-color .25s,transform .25s,box-shadow .25s;}
+.cov-card:hover{border-color:var(--brl);transform:translateY(-3px);box-shadow:0 10px 40px rgba(124,58,237,.12);}
+.cov-card::before{content:'';display:block;width:36px;height:3px;border-radius:2px;background:var(--p);margin-bottom:16px;}
+.cov-num{font-size:10px;font-weight:800;color:rgba(124,58,237,.5);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.cov-icon{font-size:22px;margin-bottom:10px;}
+.cov-title{font-size:13px;font-weight:800;color:#fff;margin-bottom:10px;}
+.cov-items{display:flex;flex-direction:column;gap:5px;}
+.cov-item{font-size:11px;color:var(--td);display:flex;align-items:center;gap:5px;}
+.cov-item::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--pl);flex-shrink:0;}
+
+/* ── TRUST ── */
+#trust{padding:100px 0;}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px;}
+.trust-card{background:var(--bg3);border:1px solid var(--br);border-radius:18px;padding:32px;transition:border-color .25s;}
+.trust-card:hover{border-color:var(--brl);}
+.trust-icon-box{width:52px;height:52px;border-radius:14px;background:var(--pf);border:1px solid var(--brl);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;}
+.trust-card h3{font-size:18px;font-weight:800;margin-bottom:10px;}
+.trust-card p{font-size:14px;color:var(--td);line-height:1.75;}
+.trust-pill{display:inline-flex;align-items:center;gap:6px;margin-top:16px;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;}
+.trust-pill.red{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5;}
+.trust-pill.green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:#6ee7b7;}
+
+/* ── CTA ── */
+#cta{padding:120px 0;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);}
+.cta-inner{max-width:680px;margin:0 auto;text-align:center;}
+.cta-inner h2{font-size:44px;}
+.cta-inner .lead{margin:0 auto 44px;}
+.cta-box{display:inline-flex;align-items:center;gap:14px;background:var(--bg3);border:1px solid var(--brl);border-radius:16px;padding:16px 28px;box-shadow:0 0 60px rgba(124,58,237,.18);margin-bottom:24px;}
+.cta-box code{font-family:'Courier New',monospace;font-size:18px;color:var(--pl);font-weight:700;}
+.cta-box .cta-hint{font-size:13px;color:var(--tdd);border-left:1px solid var(--br);padding-left:14px;}
+.cta-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.cta-tag{background:var(--pf);border:1px solid var(--pb);border-radius:7px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--pl);}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--br);padding:36px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:15px;font-weight:800;color:#fff;}
+.footer-logo em{color:var(--pl);font-style:normal;}
+.footer-info{font-size:12px;color:var(--tdd);text-align:center;}
+.footer-badge{font-size:12px;color:var(--tdd);}
+.footer-badge strong{color:var(--pl);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  nav{padding:0 24px;}.nav-links{display:none;}
+  #hero{padding:100px 24px 60px;}
+  .hero-inner{grid-template-columns:1fr;}
+  h1{font-size:38px;}
+  .numbers-grid{grid-template-columns:repeat(2,1fr);}
+  .pain-grid,.rp-grid2,.trust-grid{grid-template-columns:1fr;}
+  .rp-row{grid-template-columns:repeat(2,1fr);}
+  .pipe-flow{grid-template-columns:1fr;gap:16px;}
+  .pipe-arr{transform:rotate(90deg);justify-content:center;margin:0;}
+  .cov-grid{grid-template-columns:repeat(2,1fr);}
+  .wrap{padding:0 24px;}
+  h2{font-size:28px;}
+  footer{flex-direction:column;text-align:center;padding:28px 24px;}
+  .tab-nav{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Biz <em>Lloyd</em></div>
+  <div class="nav-links">
+    <a href="#preview">보고서 미리보기</a>
+    <a href="#pipeline">조사 프로세스</a>
+    <a href="#coverage">수집 항목</a>
+    <a href="#trust">신뢰 원칙</a>
+  </div>
+  <div class="nav-pill">Claude Code Skill</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow a"></div>
+  <div class="hero-glow b"></div>
+  <div class="hero-inner">
+    <div class="hero-left reveal">
+      <div class="hero-badge"><span class="live"></span>경쟁업체 심층 분석 자동화 스킬</div>
+      <h1>기업명 하나,<br><span class="hl">임원 보고서</span><br>완성</h1>
+      <p class="hero-sub">웹·DART·SNS·부동산까지<br>전방위 수집 후 다크테마 HTML 보고서로 즉시 출력</p>
+
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num">7</div>
+          <div class="stat-label">분석 카테고리</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">30<span style="font-size:16px;color:var(--pl);">+</span></div>
+          <div class="stat-label">수집 항목</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">0</div>
+          <div class="stat-label">할루시네이션</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">1</div>
+          <div class="stat-label">인풋 (기업명)</div>
+        </div>
+      </div>
+
+      <div class="trigger-wrap">
+        <div class="trigger-label">이렇게 말하면 자동 실행됩니다</div>
+        <div class="trigger-chips">
+          <div class="chip-t main">"경쟁업체 조사해줘"</div>
+          <div class="chip-t">"분석보고서 뽑아줘"</div>
+          <div class="chip-t">"DART 조회"</div>
+          <div class="chip-t">"기업 분석"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-term reveal" style="transition-delay:.15s;">
+      <div class="term-bar">
+        <div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div>
+        <span class="term-title">Claude Code — ~/workspace</span>
+      </div>
+      <div class="term-body" id="hero-term"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- NUMBERS -->
+<section id="numbers" style="padding:80px 0;">
+  <div class="wrap">
+    <div class="numbers-grid reveal">
+      <div class="num-box">
+        <div class="num-val">7<span>개</span></div>
+        <div class="num-label">분석 카테고리</div>
+        <div class="num-sub">회사정보·지배구조·재무·부동산·사업·평판·인사이트</div>
+      </div>
+      <div class="num-box">
+        <div class="num-val">30<span>+</span></div>
+        <div class="num-label">수집 세부 항목</div>
+        <div class="num-sub">임원 전원·계열사 전수·전국 거점 전수 포함</div>
+      </div>
+      <div class="num-box">
+        <div class="num-val">5<span>개</span></div>
+        <div class="num-label">연도치 재무 데이터</div>
+        <div class="num-sub">DART 연결+별도 기준, YoY 증감률 포함</div>
+      </div>
+      <div class="num-box">
+        <div class="num-val">0</div>
+        <div class="num-label">할루시네이션</div>
+        <div class="num-sub">미확인 수치는 "미확인" 처리, 출처 100% 명시</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- BEFORE / AFTER -->
+<section id="pain" style="padding:100px 0;">
+  <div class="wrap">
+    <div class="section-tag reveal">왜 만들었나</div>
+    <h2 class="reveal">경쟁사 보고서,<br>매번 반나절이 사라졌습니다</h2>
+    <p class="lead reveal">구글링, DART, 네이버 지도, SNS — 탭을 열고 닫으며 하루를 쓰는 작업이 기업명 하나로 끝납니다.</p>
+    <div class="pain-grid" style="margin-top:52px;">
+      <div class="pain-card before reveal">
+        <div class="pain-badge">BEFORE</div>
+        <h3>"A사 재무 데이터가 어디 있지?"</h3>
+        <p>DART 접속 → 사업보고서 검색 → 재무제표 탭 → 복사 → 엑셀 → 정리. 한 회사만 해도 두 시간. 분석해야 할 경쟁사가 세 곳이면 하루가 사라집니다. 임원 현황은 또 따로, 지점 목록은 또 따로.</p>
+        <div class="pain-note">→ 수집에 반나절 + 보고서 작성에 반나절</div>
+      </div>
+      <div class="pain-card after reveal" style="transition-delay:.1s;">
+        <div class="pain-badge">AFTER — Biz Lloyd</div>
+        <h3>기업명 하나, 보고서 완성</h3>
+        <p>웹 검색·DART·네이버 지도·SNS를 자동으로 순회합니다. 임원 전원·계열사 전수·전국 거점까지 한 번에 수집해 임원 보고 수준의 HTML 보고서로 즉시 출력합니다.</p>
+        <div class="pain-note">→ 기업명 입력 한 번, 즉시 보고서 완성</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- REPORT PREVIEW -->
+<section id="preview" style="padding:100px 0;background:var(--bg2);">
+  <div class="wrap">
+    <div class="section-tag reveal">Output Preview</div>
+    <h2 class="reveal">이런 보고서가 나옵니다</h2>
+    <p class="lead reveal">A사 분석 결과 기반 실제 보고서 구성입니다. 섹션을 선택해 확인하세요.</p>
+
+    <div class="tab-nav reveal" id="tab-nav">
+      <button class="tab-btn active" onclick="switchTab(0,this)">🏛️ 회사정보</button>
+      <button class="tab-btn" onclick="switchTab(1,this)">💰 재무·경영</button>
+      <button class="tab-btn" onclick="switchTab(2,this)">🔗 지배구조</button>
+      <button class="tab-btn" onclick="switchTab(3,this)">🏢 부동산·입지</button>
+      <button class="tab-btn" onclick="switchTab(4,this)">🎯 사업·포지셔닝</button>
+      <button class="tab-btn" onclick="switchTab(5,this)">🔍 인사이트</button>
+    </div>
+
+    <div class="report-win reveal" style="transition-delay:.1s;">
+      <div class="rw-bar">
+        <div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div>
+        <span class="rw-title" id="rw-title">competitor_report_A사.html — 회사 기본정보</span>
+      </div>
+      <div class="rw-body">
+
+        <!-- TAB 0: 회사정보 -->
+        <div class="tab-pane active" id="tab-0">
+          <div class="rp-row">
+            <div class="rp-card c-p"><div class="rp-label">법인명</div><div class="rp-val" style="font-size:18px;">㈜A사</div><div class="rp-sub">교육서비스업</div></div>
+            <div class="rp-card c-b"><div class="rp-label">대표자</div><div class="rp-val" style="font-size:18px;">홍○○</div><div class="rp-sub">단독대표</div></div>
+            <div class="rp-card c-g"><div class="rp-label">설립일</div><div class="rp-val" style="font-size:18px;">200X</div><div class="rp-sub">창립</div></div>
+            <div class="rp-card c-y"><div class="rp-label">자본금</div><div class="rp-val">XX억</div><div class="rp-sub">비상장 법인</div></div>
+          </div>
+          <table class="rp-table">
+            <thead><tr><th>항목</th><th>내용</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td class="p-val">본사 주소</td><td>서울 ○○구 ○○로 XXX</td><td class="dim-val">○○빌딩</td></tr>
+              <tr><td class="p-val">사업자등록번호</td><td>XXX-XX-XXXXX</td><td class="dim-val">DART 기준</td></tr>
+              <tr><td class="p-val">주요 사업</td><td>자격증·교육 서비스</td><td class="g-val">내수 상위</td></tr>
+              <tr><td class="p-val">투자 유치</td><td>공개된 외부 투자 없음 (자체 성장)</td><td class="dim-val">미확인</td></tr>
+              <tr><td class="p-val">상장 여부</td><td>비상장</td><td class="dim-val">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 1: 재무·경영 -->
+        <div class="tab-pane" id="tab-1">
+          <div class="rp-row">
+            <div class="rp-card c-b"><div class="rp-label">최근 연도 매출</div><div class="rp-val">X,XXX억</div><div class="rp-delta up">▲ XX.X% YoY</div></div>
+            <div class="rp-card c-g"><div class="rp-label">영업이익</div><div class="rp-val">XXX억</div><div class="rp-delta up">OPM X.X%</div></div>
+            <div class="rp-card c-p"><div class="rp-label">순이익</div><div class="rp-val">XXX억</div><div class="rp-delta dn">▼ X.X% YoY</div></div>
+            <div class="rp-card c-y"><div class="rp-label">광고선전비</div><div class="rp-val">XXX억</div><div class="rp-sub">매출의 XX%</div></div>
+          </div>
+          <table class="rp-table">
+            <thead><tr><th>연도</th><th>매출 (억)</th><th>영업이익 (억)</th><th>순이익 (억)</th><th>YoY</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td class="p-val">20XX</td><td>X,XXX</td><td class="g-val">XXX</td><td>XXX</td><td class="g-val">+XX.X%</td><td class="dim-val">DART 연결 기준</td></tr>
+              <tr><td class="p-val">20XX-1</td><td>X,XXX</td><td class="g-val">XXX</td><td>XXX</td><td class="g-val">+X.X%</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">20XX-2</td><td>X,XXX</td><td>XXX</td><td>XXX</td><td class="g-val">+X.X%</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">20XX-3</td><td>X,XXX</td><td>XXX</td><td>XXX</td><td class="y-val">+X.X%</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">20XX-4</td><td>X,XXX</td><td>XXX</td><td>XXX</td><td class="dim-val">기준</td><td class="dim-val">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 2: 지배구조 -->
+        <div class="tab-pane" id="tab-2">
+          <div style="padding:8px 0 20px;">
+            <div class="struct-level"><div class="struct-node p-b"><div class="sn-name">홍○○ 대표</div><div class="sn-pct">지분 X0% 추정</div><div class="sn-sub">창업자</div></div></div>
+            <div class="struct-arrow">▼</div>
+            <div class="struct-level"><div class="struct-node"><div class="sn-name">㈜A사</div><div class="sn-pct">모회사</div><div class="sn-sub">본사 ○○구</div></div></div>
+            <div class="struct-arrow">▼</div>
+            <div class="struct-level">
+              <div class="struct-node g-b"><div class="sn-name">A사출판</div><div class="sn-pct">100%</div><div class="sn-sub">교재·도서</div></div>
+              <div class="struct-node r-b"><div class="sn-name">A사교육원</div><div class="sn-pct">100%</div><div class="sn-sub">온라인 교육</div></div>
+              <div class="struct-node d-b"><div class="sn-name">A사서비스</div><div class="sn-pct">100%</div><div class="sn-sub">특화 과정</div></div>
+            </div>
+          </div>
+          <table class="rp-table" style="margin-top:20px;">
+            <thead><tr><th>계열사명</th><th>지분율</th><th>사업 영역</th><th>설립일</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td class="p-val">A사출판㈜</td><td class="g-val">100%</td><td>교재·문제집 출판</td><td>200X</td><td class="dim-val">DART 확인</td></tr>
+              <tr><td class="p-val">A사교육원</td><td class="g-val">100%</td><td>원격교육시설</td><td>201X</td><td class="dim-val">DART 확인</td></tr>
+              <tr><td class="p-val">A사서비스</td><td class="g-val">100%</td><td>특화 과정 운영</td><td>201X</td><td class="dim-val">DART 확인</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 3: 부동산·입지 -->
+        <div class="tab-pane" id="tab-3">
+          <div class="rp-row">
+            <div class="rp-card c-g"><div class="rp-label">직영 거점 수</div><div class="rp-val">XX<span style="font-size:14px;color:var(--td)">개</span></div><div class="rp-sub">전국 광역시 중심</div></div>
+            <div class="rp-card c-b"><div class="rp-label">상권 등급</div><div class="rp-val" style="font-size:18px;">A급</div><div class="rp-sub">역세권 5분 이내 집중</div></div>
+            <div class="rp-card c-y"><div class="rp-label">본사</div><div class="rp-val" style="font-size:14px;">○○ 업무지구</div><div class="rp-sub">○○빌딩 임차</div></div>
+            <div class="rp-card c-r"><div class="rp-label">임대 형태</div><div class="rp-val" style="font-size:16px;">임차 위주</div><div class="rp-sub">자가 비율 낮음</div></div>
+          </div>
+          <table class="rp-table">
+            <thead><tr><th>지역</th><th>지점 수</th><th>대표 입지</th><th>상권 등급</th><th>특이사항</th></tr></thead>
+            <tbody>
+              <tr><td class="p-val">수도권</td><td>XX</td><td>도심 역세권 중심</td><td class="g-val">A급</td><td class="dim-val">핵심 상권 집중</td></tr>
+              <tr><td class="p-val">경기·인천</td><td>XX</td><td>주요 도시 역세권</td><td class="g-val">A~B급</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">부산·경남</td><td>X</td><td>도심 중심가</td><td class="y-val">B급</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">대구·경북</td><td>X</td><td>도심 중심가</td><td class="y-val">B급</td><td class="dim-val">—</td></tr>
+              <tr><td class="p-val">기타 광역시</td><td>XX</td><td>각 도심 역세권</td><td class="y-val">B급</td><td class="dim-val">전수 조사 완료</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 4: 사업·포지셔닝 -->
+        <div class="tab-pane" id="tab-4">
+          <div class="rp-grid2">
+            <div class="rp-insight">
+              <h4>🎯 핵심 사업 영역</h4>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+                <span style="background:var(--pf);border:1px solid var(--pb);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--pl);">자격증 A</span>
+                <span style="background:var(--pf);border:1px solid var(--pb);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--pl);">자격증 B</span>
+                <span style="background:var(--pf);border:1px solid var(--pb);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--pl);">자격증 C</span>
+                <span style="background:var(--pf);border:1px solid var(--pb);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--pl);">취업·어학</span>
+                <span style="background:var(--pf);border:1px solid var(--pb);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--pl);">평생교육</span>
+              </div>
+              <div class="rp-insight-item"><span>📌</span>핵심 자격증 시장 내수 상위 포지션</div>
+              <div class="rp-insight-item"><span>📌</span>온라인+오프라인 병행 하이브리드 구조</div>
+            </div>
+            <div class="rp-insight">
+              <h4>📱 마케팅·SNS 현황</h4>
+              <div class="rp-insight-item"><span>🎬</span>유튜브 구독자 <strong style="color:#fff;">XX만</strong></div>
+              <div class="rp-insight-item"><span>📸</span>인스타그램 팔로워 <strong style="color:#fff;">XX만</strong></div>
+              <div class="rp-insight-item"><span>☕</span>자체 커뮤니티 회원 <strong style="color:#fff;">XXX만</strong></div>
+              <div class="rp-insight-item"><span>💸</span>광고선전비 <strong style="color:var(--r);">연 XXX억</strong> (매출 XX%)</div>
+            </div>
+          </div>
+          <table class="rp-table">
+            <thead><tr><th>과정</th><th>월 수강료 (추정)</th><th>형태</th><th>시장 점유율</th></tr></thead>
+            <tbody>
+              <tr><td class="p-val">주력 과정 A</td><td>月 XX~XX만원</td><td>온·오프 병행</td><td class="g-val">상위권</td></tr>
+              <tr><td class="p-val">주력 과정 B</td><td>月 XX~XX만원</td><td>온·오프 병행</td><td class="g-val">상위권</td></tr>
+              <tr><td class="p-val">부가 과정 C</td><td>月 XX~XX만원</td><td>온라인 위주</td><td class="y-val">중위권</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 5: 인사이트 -->
+        <div class="tab-pane" id="tab-5">
+          <div class="rp-grid2">
+            <div class="rp-insight">
+              <h4>💡 핵심 강점</h4>
+              <div class="rp-insight-item"><span>✅</span>브랜드 인지도: 핵심 자격증 시장에서 A사 = 업계 공식화</div>
+              <div class="rp-insight-item"><span>✅</span>대규모 자체 커뮤니티 — 록인 효과 탁월</div>
+              <div class="rp-insight-item"><span>✅</span>전국 XX개 오프라인 네트워크 (진입장벽)</div>
+            </div>
+            <div class="rp-insight">
+              <h4>⚠️ 약점·위협</h4>
+              <div class="rp-insight-item"><span>❌</span>공시 수험생 감소 트렌드 — 핵심 시장 축소</div>
+              <div class="rp-insight-item"><span>❌</span>광고비 의존도 높음 (매출의 18%)</div>
+              <div class="rp-insight-item"><span>❌</span>온라인 순수 플레이어 대비 고정비 취약</div>
+            </div>
+          </div>
+          <div class="verdict-row">
+            <div class="verdict-box red"><div class="v-label">브랜드 위협도</div><div class="v-val">상</div></div>
+            <div class="verdict-box yellow"><div class="v-label">가격 위협도</div><div class="v-val">중</div></div>
+            <div class="verdict-box green"><div class="v-label">입지 위협도</div><div class="v-val">하</div></div>
+            <div class="verdict-box red"><div class="v-label">종합 위협도</div><div class="v-val">상</div></div>
+          </div>
+          <div style="margin-top:16px;background:var(--bg4);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:18px 20px;">
+            <div class="rp-label" style="margin-bottom:8px;">🎯 우리 사업 시사점</div>
+            <div class="rp-insight-item"><span>→</span>공시 인원 감소 틈새 — 취업·어학 시장 공략 우선</div>
+            <div class="rp-insight-item"><span>→</span>커뮤니티 부재가 A사의 약점 — 자체 커뮤니티 선점 전략 필요</div>
+            <div class="rp-insight-item"><span>→</span>AI 기반 개인화 학습으로 차별화 (A사은 아직 미흡)</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PIPELINE -->
+<section id="pipeline" style="padding:100px 0;">
+  <div class="wrap">
+    <div class="section-tag reveal">Research Pipeline</div>
+    <h2 class="reveal">기업명 입력 한 번,<br>6단계 자동 실행</h2>
+    <p class="lead reveal">순서대로 조사가 진행되며 모든 소스가 단일 보고서로 통합됩니다.</p>
+    <div class="pipe-flow">
+      <div class="pipe-box reveal">
+        <div class="pipe-num">Step 01</div>
+        <div class="pipe-icon">🌐</div>
+        <div class="pipe-title">웹 검색</div>
+        <div class="pipe-desc">법인명·대표자·최신 뉴스·보도자료 수집</div>
+        <div class="pipe-tags"><span class="pipe-tag">법인명</span><span class="pipe-tag">뉴스</span></div>
+      </div>
+      <div class="pipe-arr reveal">→</div>
+      <div class="pipe-box reveal" style="transition-delay:.06s;">
+        <div class="pipe-num">Step 02</div>
+        <div class="pipe-icon">📊</div>
+        <div class="pipe-title">DART 공시</div>
+        <div class="pipe-desc">재무제표·임원 현황·계열사 전수 조회</div>
+        <div class="pipe-tags"><span class="pipe-tag">재무</span><span class="pipe-tag">임원</span></div>
+      </div>
+      <div class="pipe-arr reveal" style="transition-delay:.08s;">→</div>
+      <div class="pipe-box reveal" style="transition-delay:.1s;">
+        <div class="pipe-num">Step 03</div>
+        <div class="pipe-icon">🏢</div>
+        <div class="pipe-title">부동산·입지</div>
+        <div class="pipe-desc">전국 거점 전수·상권 등급·임대 여부</div>
+        <div class="pipe-tags"><span class="pipe-tag">거점</span><span class="pipe-tag">상권</span></div>
+      </div>
+      <div class="pipe-arr reveal" style="transition-delay:.12s;">→</div>
+      <div class="pipe-box reveal" style="transition-delay:.14s;">
+        <div class="pipe-num">Step 04</div>
+        <div class="pipe-icon">🎯</div>
+        <div class="pipe-title">사업 분석</div>
+        <div class="pipe-desc">서비스 라인업·가격 구조·타겟 파악</div>
+        <div class="pipe-tags"><span class="pipe-tag">가격</span><span class="pipe-tag">포지셔닝</span></div>
+      </div>
+      <div class="pipe-arr reveal" style="transition-delay:.16s;">→</div>
+      <div class="pipe-box reveal" style="transition-delay:.18s;">
+        <div class="pipe-num">Step 05</div>
+        <div class="pipe-icon">📱</div>
+        <div class="pipe-title">마케팅·SNS</div>
+        <div class="pipe-desc">팔로워·콘텐츠 전략·광고 방식 분석</div>
+        <div class="pipe-tags"><span class="pipe-tag">SNS</span><span class="pipe-tag">광고비</span></div>
+      </div>
+      <div class="pipe-arr reveal" style="transition-delay:.2s;">→</div>
+      <div class="pipe-box reveal" style="transition-delay:.22s;">
+        <div class="pipe-num">Step 06</div>
+        <div class="pipe-icon">🔍</div>
+        <div class="pipe-title">인사이트 종합</div>
+        <div class="pipe-desc">강약점·위협도·시사점 도출 후 HTML 출력</div>
+        <div class="pipe-tags"><span class="pipe-tag">위협도</span><span class="pipe-tag">시사점</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- COVERAGE -->
+<section id="coverage" style="padding:100px 0;background:var(--bg2);">
+  <div class="wrap">
+    <div class="section-tag reveal">Data Coverage</div>
+    <h2 class="reveal">수집하는 7개 카테고리</h2>
+    <p class="lead reveal">임원에게 보고하는 수준의 밀도로 수집합니다.</p>
+    <div class="cov-grid" style="margin-top:52px;">
+      <div class="cov-card reveal">
+        <div class="cov-num">01</div>
+        <div class="cov-icon">🏛️</div>
+        <div class="cov-title">회사 기본정보</div>
+        <div class="cov-items">
+          <div class="cov-item">법인명·브랜드명</div>
+          <div class="cov-item">대표자 (공동대표 포함)</div>
+          <div class="cov-item">설립일·자본금</div>
+          <div class="cov-item">투자 유치 현황</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.05s;">
+        <div class="cov-num">02</div>
+        <div class="cov-icon">🔗</div>
+        <div class="cov-title">지배구조·임원</div>
+        <div class="cov-items">
+          <div class="cov-item">계열사 전수</div>
+          <div class="cov-item">임원 전원</div>
+          <div class="cov-item">지분율·겸직</div>
+          <div class="cov-item">지주 다이어그램</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.08s;">
+        <div class="cov-num">03</div>
+        <div class="cov-icon">💰</div>
+        <div class="cov-title">경영·재무</div>
+        <div class="cov-items">
+          <div class="cov-item">매출·영업이익 5년</div>
+          <div class="cov-item">YoY 증감률</div>
+          <div class="cov-item">광고비·인건비</div>
+          <div class="cov-item">부채비율·배당</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.11s;">
+        <div class="cov-num">04</div>
+        <div class="cov-icon">📍</div>
+        <div class="cov-title">부동산·입지</div>
+        <div class="cov-items">
+          <div class="cov-item">전국 거점 전수</div>
+          <div class="cov-item">상권 A/B/C 등급</div>
+          <div class="cov-item">역세권 거리</div>
+          <div class="cov-item">임대·소유 여부</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.14s;">
+        <div class="cov-num">05</div>
+        <div class="cov-icon">🎯</div>
+        <div class="cov-title">사업·포지셔닝</div>
+        <div class="cov-items">
+          <div class="cov-item">서비스 라인업</div>
+          <div class="cov-item">가격 구조</div>
+          <div class="cov-item">타겟 고객층</div>
+          <div class="cov-item">마케팅 채널</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.17s;">
+        <div class="cov-num">06</div>
+        <div class="cov-icon">⭐</div>
+        <div class="cov-title">평판·리뷰</div>
+        <div class="cov-items">
+          <div class="cov-item">플레이스 평점</div>
+          <div class="cov-item">SNS 팔로워</div>
+          <div class="cov-item">리뷰 키워드</div>
+          <div class="cov-item">최근 이슈·논란</div>
+        </div>
+      </div>
+      <div class="cov-card reveal" style="transition-delay:.2s;">
+        <div class="cov-num">07</div>
+        <div class="cov-icon">🔍</div>
+        <div class="cov-title">인사이트</div>
+        <div class="cov-items">
+          <div class="cov-item">강점·약점</div>
+          <div class="cov-item">위협도 상/중/하</div>
+          <div class="cov-item">우리 사업 시사점</div>
+          <div class="cov-item">차별화 포인트</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- TRUST -->
+<section id="trust" style="padding:100px 0;">
+  <div class="wrap">
+    <div class="section-tag reveal">신뢰 원칙</div>
+    <h2 class="reveal">보고서에 들어가는<br>모든 수치의 원칙</h2>
+    <p class="lead reveal">임원에게 보고하는 수준에서 잘못된 숫자 하나가 어떤 결과를 낳는지 알기에.</p>
+    <div class="trust-grid" style="margin-top:52px;">
+      <div class="trust-card reveal">
+        <div class="trust-icon-box">🚫</div>
+        <h3>할루시네이션 차단</h3>
+        <p>확인되지 않은 수치는 절대 작성하지 않습니다. 추정값을 사실처럼 쓰는 것을 원칙적으로 금지합니다. 확인 불가 시 "미확인" 처리.</p>
+        <div class="trust-pill red">미확인 → 명시 처리</div>
+      </div>
+      <div class="trust-card reveal" style="transition-delay:.08s;">
+        <div class="trust-icon-box">📌</div>
+        <h3>출처 100% 명시</h3>
+        <p>모든 데이터의 출처(DART 공시번호, 웹사이트, SNS 채널)를 보고서 footer에 반드시 표기합니다. 어디서 왔는지 언제든 추적 가능합니다.</p>
+        <div class="trust-pill green">출처 100% 표기</div>
+      </div>
+      <div class="trust-card reveal" style="transition-delay:.15s;">
+        <div class="trust-icon-box">📅</div>
+        <h3>수집 기준일 명시</h3>
+        <p>보고서에 데이터 수집 기준일을 반드시 명시합니다. 정보의 최신성을 언제든 확인할 수 있고 재조사 시점도 명확해집니다.</p>
+        <div class="trust-pill green">날짜 기준 명확</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CTA -->
+<section id="cta">
+  <div class="wrap">
+    <div class="cta-inner">
+      <div class="section-tag reveal" style="justify-content:center;">지금 써보기</div>
+      <h2 class="reveal">기업명 하나면 됩니다</h2>
+      <p class="lead reveal" style="margin:14px auto 40px;">설치도, 설정도 필요 없습니다.<br>Claude Code에서 기업명을 언급하는 순간 자동 실행됩니다.</p>
+      <div class="cta-box reveal">
+        <code>"A사 경쟁업체 조사해줘"</code>
+        <span class="cta-hint">자동 트리거</span>
+      </div>
+      <div class="cta-tags reveal">
+        <span class="cta-tag">Claude Code Skill</span>
+        <span class="cta-tag">DART 자동 조회</span>
+        <span class="cta-tag">전국 거점 전수</span>
+        <span class="cta-tag">임원급 보고서</span>
+        <span class="cta-tag">할루시네이션 0</span>
+        <span class="cta-tag">HTML 자동 출력</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Biz <em>Lloyd</em></div>
+  <div class="footer-info">경쟁업체 심층 분석 스킬 · Claude Code Skill · 2026-04-27</div>
+  <div class="footer-badge">Made with <strong>Claude Code</strong></div>
+</footer>
+
+<script>
+/* ── 탭 전환 ── */
+const tabTitles = [
+  'competitor_report_A사.html — 🏛️ 회사 기본정보',
+  'competitor_report_A사.html — 💰 재무·경영',
+  'competitor_report_A사.html — 🔗 지배구조',
+  'competitor_report_A사.html — 🏢 부동산·입지',
+  'competitor_report_A사.html — 🎯 사업·포지셔닝',
+  'competitor_report_A사.html — 🔍 인사이트',
+];
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+idx).classList.add('active');
+  document.getElementById('rw-title').textContent = tabTitles[idx];
+}
+
+/* ── 히어로 터미널 ── */
+const lines = [
+  {text:'❯ A사 경쟁업체 조사해줘', cls:'tc-cmd', type:true, delay:300},
+  {text:'', cls:'', delay:900},
+  {text:'🌐 웹 검색 중...', cls:'tc-info', delay:960},
+  {text:'   ✓ 법인명·대표자·뉴스 수집', cls:'tc-ok', delay:1150},
+  {text:'📊 DART 공시 조회 중...', cls:'tc-info', delay:1250},
+  {text:'   ✓ 재무제표 5년치 확보', cls:'tc-ok', delay:1450},
+  {text:'   ✓ 임원 현황 전원 수집', cls:'tc-ok', delay:1600},
+  {text:'   ✓ 계열사 3개 전수 확인', cls:'tc-ok', delay:1750},
+  {text:'🏢 부동산·입지 분석 중...', cls:'tc-info', delay:1900},
+  {text:'   ✓ 전국 거점 전수 확인', cls:'tc-ok', delay:2100},
+  {text:'📱 SNS 채널 분석 중...', cls:'tc-info', delay:2250},
+  {text:'   ✓ 유튜브·인스타·카페 팔로워 수집', cls:'tc-ok', delay:2400},
+  {text:'', cls:'', delay:2550},
+  {text:'━━━━━━━━━━━━━━━━━━━━━━━━━━', cls:'tc-dim', delay:2600},
+  {text:'✅ 보고서 생성 완료', cls:'tc-ok', delay:2720},
+  {text:'→ competitor_report_A사.html', cls:'tc-file', delay:2820},
+];
+
+function typeChar(el, text, i, cb) {
+  if(i >= text.length){cb&&cb();return;}
+  el.textContent += text[i];
+  setTimeout(()=>typeChar(el,text,i+1,cb), 24);
+}
+function runTerm() {
+  const c = document.getElementById('hero-term');
+  let li = 0;
+  function next() {
+    if(li >= lines.length) return;
+    const l = lines[li++];
+    setTimeout(()=>{
+      const span = document.createElement('span');
+      if(l.cls) span.className = l.cls;
+      c.appendChild(span);
+      c.appendChild(document.createTextNode('\n'));
+      if(l.type && l.text) {
+        typeChar(span, l.text, 0, next);
+      } else {
+        span.textContent = l.text;
+        next();
+      }
+    }, l.delay);
+  }
+  next();
+}
+window.addEventListener('load', runTerm);
+
+/* ── 스크롤 reveal ── */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
